@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #2d3748;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Roboto', sans-serif;
+  font-size: 15px;
+}
+.pagination-container{
+  position: fixed;
+  width: 34vw;
+}
+
+.pagmod{
+  position: fixed;
+  width: 39.4vw;
+}
+
+.pagmo{
+  position: fixed;
+  width: 22vw;
+}
+
+.pageNot{
+  background: red;
+}
+
+html {
+  font-size: 97%;
+}
+
+.corps, 
+.round{
+  background-color: #fdfdfdfb;
+  width: 100vw;
+  height: 96vh;
+  margin-top: 14px;
+  margin-right: 14px;
+  border-radius: 20px;
+ 
+}
+
+.menus.active{
+  color: #0198a4;
+}
+
+.corps h1 {
+  font-weight: 600;
+  font-size: 25px;
+  color: #666666;
+  width: 420px;
+  padding: 20px;
+}
+.utilSidebar{
+  background-color: #ffffff;
+  width: 25vw;
+  height: 87.5vh;
+  margin-left: 8px;
+  margin-top: 5rem;
+  border-radius: 10px;
+  position: fixed;
+}
+
+.welcome {
+  background-color: #0198a4;
+  width: 50vw;
+  height: 180px;
+  margin-left: 20px;
+  border-radius: 20px;
+}
+.calendar {
+  background-color: #0199a41f;
+  width: 29.7vw;
+  height: 96vh;
+  margin-left: 31px;
+  margin-top: -77.5px;
+  border-radius: 0px 20px 20px 0px;
+}
+
+
+@media (max-width: 1200px) {
+  .log_mob {
+    width: 40vw !important;
+    margin-left: 16vw !important;
+  }
+}
+@media (max-width: 890px) {
+  .log_mob {
+    width: 100% !important;
+    margin-left: 0px !important;
+    padding: 5px;
+    padding-top: 5rem;
+  }
+  .log_mob img {
+    width: 9rem !important;
+    margin-left: 22vw !important;
+  }
+}
+@media (max-width: 767px) {
+  .log_mob img {
+    margin-left: 31vw !important;
+  }
+  .forg {
+    margin: 2rem !important;
+  }
+}
+@media (max-width: 1106px) {
+  .ca2e {
+    display: none;
+  }
+}
+@media (max-width: 998px) {
+  .logUser {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .ca2e {
+    display: block;
+  }
+  .logUser {
+    display: block;
+  }
+  .utilSidebar{
+    display: none;
+  }
+}
+
+@media (max-width: 1300px) {
+  .emai{
+    display: none;
+  }
+}
+
+.lePeek span { animation-name: lePeek }
+@keyframes lePeek {
+    25% {  transform: rotateX(30deg) translateY(10px) rotate(-13deg); }
+    50% { transform: translateY(-22px) rotate(3deg) scale(1.1);  }
+}
+table {
+  line-height: 1.2; 
+}
