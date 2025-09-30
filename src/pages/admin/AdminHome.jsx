@@ -24,7 +24,7 @@ const AdminHome = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [showMore, setShowMore] = useState(false);
   const defaultNotificationsCount = 2;
-  const notificationsPerPage = 5;
+  const notificationsPerPage = 4;
   const [totalConferences, setTotalConferences] = useState(0);
   const [totalUtilisateurs, setTotalUtilisateurs] = useState(0);
   const [totalModerateurs, setTotalModerateurs] = useState(0);
@@ -71,12 +71,12 @@ const AdminHome = () => {
   const userRole = user.role || "Administrateur";
 
   const notifications = [
-    { time: "10:00", duration: "30 min", message: "Conférence sur la création CV" },
-    { time: "11:00", duration: "30 min", message: "Conférence sur entrepreneuriat" },
-    { time: "12:00", duration: "30 min", message: "Conférence sur les startups" },
-    { time: "14:00", duration: "30 min", message: "Atelier sur la gestion du temps" },
+    { time: "10:00", duration: "10 min", message: "Conférence sur la création CV" },
+    { time: "11:00", duration: "14 min", message: "Conférence sur entrepreneuriat" },
+    { time: "12:00", duration: "16 min", message: "Conférence sur les startups" },
+    { time: "14:00", duration: "25 min", message: "Atelier sur la gestion du temps" },
     { time: "16:00", duration: "30 min", message: "Conférence sur le marketing digital" },
-    { time: "17:00", duration: "30 min", message: "Webinaire sur l'intelligence artificielle" }
+    { time: "17:00", duration: "49 min", message: "Webinaire sur l'intelligence artificielle" }
   ];
 
   const indexOfLastNotification = currentPage * notificationsPerPage;
@@ -149,6 +149,7 @@ const AdminHome = () => {
                   background: "bg-vert-custom",
                   marginRight: "20px",
                   marginTop: "10px",
+                  objectFit: "cover",
                 }}
               />
             </div>
@@ -157,7 +158,8 @@ const AdminHome = () => {
                 width: "685px",
                 display: "flex",
                 justifyContent: "space-between",
-                marginTop: "50px",
+                marginTop: "34px",
+                marginBottom: "-12px",
               }}
               className="flex mt-10 bg-danger"
             >
@@ -180,7 +182,7 @@ const AdminHome = () => {
                   color: "#0198A4",
                   fontWeight: "500",
                   cursor: "pointer",
-                  width: "100px",                  
+                  width: "100px",              
                 }}
                 onClick={handleToggleShowMore}
               >

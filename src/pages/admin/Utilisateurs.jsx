@@ -186,6 +186,7 @@ const Utilisateurs = () => {
                             src={row.profil || defaultAvatar}
                             alt="Avatar"
                             className="rounded-full w-10 h-10"
+                            style={{objectFit:"cover"}}
                           />
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap border-b">
@@ -235,7 +236,7 @@ const Utilisateurs = () => {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap border-b ">
-                        <div className="flex space-x-2 justify-center items-center">
+                        <div className="flex space-x-2 justify-center items-center text-xl">
                           <button onClick={() => handleVoir(row)} className="text-gray">
                             <AiOutlineEye />
                           </button>

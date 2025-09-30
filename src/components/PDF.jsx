@@ -1,7 +1,9 @@
-import { jsPDF } from "jspdf";
-import "jspdf-autotable";
-import { toast } from "react-toastify";
-import axios from "axios";
+import { message } from 'antd';
+import axios from 'axios';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+//import { notification } from 'antd';
+
 
 export const generatePDF = async (conferenceId) => {
   const fetchParticipants = async () => {
@@ -12,21 +14,45 @@ export const generatePDF = async (conferenceId) => {
       return response.data;
     } catch (error) {
       console.error("Erreur lors de la récupération des participants:", error);
-      toast.error("Erreur lors de la récupération des participants.");
+      message.error({
+        message: 'Erreur',
+        description: 'Erreur lors de la récupération des participants.',
+        placement: 'topRight',
+      });
       return { participants: [] };
     }
   };
+
+  const simulateProgress = (onProgress) => {
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 10;
+      if (progress > 100) progress = 100;
+      onProgress(Math.floor(progress));
+      if (progress === 100) clearInterval(interval);
+    }, 200);
+    return interval;
+  };
+
+  const messageKey = 'pdfProgress';
+  message.loading({ content: 'Génération du PDF: 0%', key: messageKey, duration: 0 });
+
+  const progressInterval = simulateProgress((progress) => {
+    message.loading({ content: `Génération du PDF: ${progress}%`, key: messageKey, duration: 0 });
+  });
 
   const { participants } = await fetchParticipants();
   const conferenceDetails = participants[0]?.conferenceDetails;
 
   if (!conferenceDetails) {
-    toast.error("Les détails de la conférence n'ont pas été trouvés.");
+    clearInterval(progressInterval);
+    message.error({ content: 'Les détails de la conférence n\'ont pas été trouvés.', key: messageKey });
     return;
   }
 
   if (participants.length === 0) {
-    toast.error("Aucun participant trouvé.");
+    clearInterval(progressInterval);
+    message.error({ content: 'Aucun participant trouvé.', key: messageKey });
     return;
   }
 
@@ -124,7 +150,8 @@ export const generatePDF = async (conferenceId) => {
     await writableStream.write(pdfBlob);
     await writableStream.close();    
     
-    toast.success("PDF enregistré avec succès !");
+    clearInterval(progressInterval);
+    message.success({ content: 'PDF enregistré avec succès !', key: messageKey });
 
     setTimeout(() => {
       const pdfURL = URL.createObjectURL(pdfBlob);
@@ -132,7 +159,9 @@ export const generatePDF = async (conferenceId) => {
     }, 3000);
 
   } catch (error) {
+    clearInterval(progressInterval);
     console.error("Erreur lors de l'enregistrement :", error);
-    toast.error("Erreur lors de l'enregistrement du PDF.");
+    message.error({ content: 'Erreur lors de l\'enregistrement du PDF.', key: messageKey });
   }
 };
+

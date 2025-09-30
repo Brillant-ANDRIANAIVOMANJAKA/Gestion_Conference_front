@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaMars, FaVenus } from 'react-icons/fa';
-import { toast } from 'react-toastify';
 import axios from 'axios';
+import { notification } from 'antd';
 
 const InscrireForm = ({ onClose, conferenceId , update}) => {
   const [filiere, setFiliere] = useState('');
@@ -20,7 +20,11 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
     const userId = localStorage.getItem("userId");
   
     if (!userId) {
-      toast.error("Utilisateur non connecté");
+      notification.success({
+        message: 'Succès',
+        description: 'Utilisateur non connecté',
+        placement: 'topRight',
+      });
       return;
     }
   
@@ -40,19 +44,32 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
         },
       });
   
-      console.log(response.data);  
-      toast.success('Inscription réussie');
+      console.log(response.data); 
+      notification.success({
+        message: "Succès",
+        description: "Inscription envoyé!",
+        placement: "topRight", 
+      }); 
+
       update();
       onClose();
       
     } catch (error) {
       if (error.response) {
         console.error('Erreur :', error.response.data);
-        toast.error('Erreur : ' + error.response.data.message);
+        notification.error({
+          message: 'Erreur serveur',
+          description: error.response.data.message || 'Une erreur inconnue est survenue.',
+          placement: 'topRight',
+        });
       } else {
         console.error('Erreur lors de la soumission:', error.message);
-        toast.error('Erreur lors de la soumission');
-      }
+        notification.error({
+          message: 'Erreur de soumission',
+          description: 'Une erreur s\'est produite lors de la soumission.',
+          placement: 'topRight',
+        });
+      }      
     }
   };
   
@@ -60,6 +77,8 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
     setFiliere('');
     setNiveau('');
     setSexe('');
+    setFiliereText('');
+    setNiveauText('');
     onClose();
   };
 
@@ -78,10 +97,10 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
   return (
     <div className="flex items-center justify-center bg-gray-100">
       <div className="bg-white dark:bg-dark-card dark:text-white p-8 rounded-lg shadow-lg w-full max-w-md w-[70vw] mt-[-5vh]">
-        <h2 className="text-2xl font-semibold mb-6 text-gray-800 text-center">Formule d'inscription</h2>
+        <h2 className="text-2xl font-semibold mb-6 text-blue-custom text-center">Formulaire d'inscription</h2>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div >
-            <label htmlFor="filiere" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="filiere" className="block text-sm font-medium text-gray mb-1">
               Mention
             </label>
             {filiere === 'Autre' ? (
@@ -92,7 +111,7 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
                 value={filiereText}
                 onChange={(e) => setFiliereText(e.target.value)}
                 placeholder="Veuillez spécifier votre Mention"
-                className="w-full h-12 dark:bg-dark-card p-2 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+               className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
               />
             ) : (
@@ -100,7 +119,7 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
                 id="filiere"
                 value={filiere}
                 onChange={(e) => setFiliere(e.target.value)}
-                className="w-full h-[7.1vh] dark:bg-dark-card p-2  border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
               >
                 <option value="">Sélectionnez votre mention</option>
@@ -113,7 +132,7 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
           </div>
 
           <div>
-            <label htmlFor="niveau" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="niveau" className="block text-sm font-medium text-gray mb-1">
               Niveau d'études
             </label>
             {niveau === 'Autre' ? (
@@ -124,7 +143,7 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
                 value={niveauText}
                 onChange={(e) => setNiveauText(e.target.value)}
                 placeholder="Veuillez spécifier votre niveau"
-                className="w-full dark:bg-dark-card h-12 p-2 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
               />
             ) : (
@@ -132,7 +151,7 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
                 id="niveau"
                 value={niveau}
                 onChange={(e) => setNiveau(e.target.value)}
-                className="w-full h-[7.1vh] dark:bg-dark-card p-2 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
               >
                 <option value="">Sélectionnez votre niveau d'étude</option>
@@ -148,7 +167,7 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
           </div>
 
           <div>
-            <label htmlFor="sexe" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="sexe" className="block text-sm font-medium text-gray mb-1">
               Sexe
             </label>
             <div className="flex justify-between bg-white p-1 rounded-lg text-gray">
@@ -171,18 +190,18 @@ const InscrireForm = ({ onClose, conferenceId , update}) => {
 
           <div className="flex w-[20vw] ml-[7.2vw] pt-[2vh]">
             <button
-              type="submit"
-              className="w-full p-2 bg-blue-custom text-white rounded-lg hover:bg-vert-custom-hover focus:outline-none focus:ring focus:ring-blue-300"
-            >
-              Ajouter
-            </button>
-            &nbsp;&nbsp;&nbsp;
-            <button
               type="button"
               onClick={handleCancelClick}
               className="w-full p-2 bg-gray-custom text-white hover:bg-gray-hover rounded-lg focus:outline-none focus:ring focus:ring-gray-300"
             >
               Annuler
+            </button>
+            &nbsp;&nbsp;&nbsp;
+            <button
+              type="submit"
+              className="w-full p-2 bg-blue-custom text-white rounded-lg hover:bg-vert-custom-hover focus:outline-none focus:ring focus:ring-blue-300"
+            >
+              Ajouter
             </button>
           </div>
         </form>

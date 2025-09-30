@@ -62,7 +62,7 @@ const Calendar = () => {
   return (
     <div
       className="max-w-md mx-auto bg-white-custom text-gray-custom p-4 rounded-xl shadow-xl dark:bg-dark-card pb-5"
-      style={{ width: "25vw", height: "48vh", marginTop: "18px" }}
+      style={{ width: "25vw", height: "46.5vh", marginTop: "18px" }}
     >
       <div className="flex justify-between items-center mb-4 ">
         <h2 className="text-xl font-bold text-gray-custom dark:text-white">

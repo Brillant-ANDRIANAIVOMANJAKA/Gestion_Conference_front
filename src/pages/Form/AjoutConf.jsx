@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { notification } from "antd";
 
 const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
   const [titre, setTitre] = useState('');
@@ -14,44 +13,106 @@ const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const userId = localStorage.getItem("userId");
+  
     try {
       const formData = new FormData();
-      formData.append('titre', titre);
-      formData.append('description', description);
-      formData.append('startDate', startDate);
-      formData.append('endDate', endDate);
-      formData.append('creePar', userId);
-      formData.append('status', 'EN COURS');
-      if (image) formData.append('image', image);
-
-      const response = await axios.post('http://localhost:8000/api/conferences/conferences', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-
-      setTitre('');
-      setDescription('');
-      setStartDate('');
-      setEndDate('');
+      formData.append("titre", titre);
+      formData.append("description", description);
+      formData.append("startDate", startDate);
+      formData.append("endDate", endDate);
+      formData.append("creePar", userId);
+      formData.append("status", "EN COURS");
+      if (image) formData.append("image", image);
+  
+      const conferenceResponse = await axios.post(
+        "http://localhost:8000/api/conferences/conferences",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+  
+      setTitre("");
+      setDescription("");
+      setStartDate("");
+      setEndDate("");
       setImage(null);
       setImagePreview(null);
 
-      toast.success('Ajout conference avec succès!');
       onConferenceAdded();
       onClose();
 
+      notification.success({
+        message: "Succès",
+        description: "La conférence ont été ajoutées avec succès !",
+        placement: "topRight",
+      });
+  
+      console.log("Tentative de récupération des utilisateurs...");
+      const usersResponse = await axios.get(
+        "http://localhost:8000/api/utilisateurs",
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+  
+      if (Array.isArray(usersResponse.data)) {
+        const users = usersResponse.data; 
+        console.log("Utilisateurs récupérés :", users);
+  
+        const notificationPromises = users.map((user) => {
+          console.log(`Envoi notification à l'utilisateur : ${user._id}`); 
+          return axios.post(
+            "http://localhost:8000/api/notifications/notifications",
+            {
+              userId: user._id,
+              title: "Nouvelle Conférence",
+              message: `Une nouvelle conférence intitulée "${titre}" a été créée.`,
+              type: "conference",
+              link: `/conference-details/${conferenceResponse.data.conference._id}`,
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+              },
+            }
+          );
+        });
+
+        await Promise.all(notificationPromises);  
+        
+      } else {
+        console.error("Structure inattendue pour les utilisateurs :", usersResponse.data); 
+        throw new Error("Impossible de récupérer les utilisateurs");
+      }
     } catch (error) {
       if (error.response) {
-        toast.error(`Erreur serveur : ${error.response.data.message || 'Erreur inconnue'}`);
+        notification.error({
+          message: "Erreur serveur",
+          description: error.response.data.message || "Erreur inconnue",
+          placement: "topRight",
+        });
       } else if (error.request) {
-        toast.error("Aucune réponse du serveur, vérifiez la connexion");
+        notification.error({
+          message: "Erreur de connexion",
+          description: "Aucune réponse du serveur, vérifiez la connexion.",
+          placement: "topRight",
+        });
       } else {
-        toast.error(`Erreur : ${error.message}`);
+        notification.error({
+          message: "Erreur",
+          description: error.message,
+          placement: "topRight",
+        });
       }
     }
   };
-
+  
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     setImage(file);
@@ -69,8 +130,8 @@ const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
 
   return (
     <div className="flex items-center justify-center bg-gray-100">
-      <div className="bg-white dark:bg-dark-card dark:text-white p-8 rounded-lg shadow-lg w-full max-w-md w-[70vw] mt-[-5vh]">
-        <h2 className="text-2xl font-semibold mb-6 text-gray-800 text-center">Ajouter une Conférence</h2>
+      <div className="bg-white dark:bg-dark-card dark:text-white p-8 rounded-lg relative shadow-lg  w-[40vw]  mt-[-5vh]">
+        <h2 className="text-2xl font-semibold mb-6 text-blue-custom text-center">Ajouter une nouvelle Conférence</h2>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label htmlFor="titre" className="block text-sm font-medium text-gray-700 mb-1">
@@ -81,7 +142,7 @@ const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
               id="titre"
               value={titre}
               onChange={(e) => setTitre(e.target.value)}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               placeholder="Titre"
               required
             />
@@ -95,7 +156,7 @@ const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               placeholder="Description de la conférence"
               rows="4"
               required
@@ -111,7 +172,7 @@ const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
               id="image"
               accept="image/*"
               onChange={handleImageChange}
-              className="w-full p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
             />
             {imagePreview && (
               <div className="relative mt-4 flex justify-between mr-4">
@@ -139,7 +200,7 @@ const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
                 id="startDate"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="dark:bg-dark-card w-[13vw] p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="w-[17vw] dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
               />
             </div>
@@ -153,27 +214,26 @@ const AjoutConfForm = ({ onClose, onConferenceAdded }) => {
                 id="endDate"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-[13vw] p-3 dark:bg-dark-card border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="w-[17vw] dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 min={startDate}
                 required
               />
             </div>
           </div>
 
-          <div className="flex w-[20vw] ml-[7.2vw] pt-[2vh]">
-            <button
-              type="submit"
-              className="w-full p-2 bg-blue-custom text-white rounded-lg hover:bg-vert-custom-hover focus:outline-none focus:ring focus:ring-blue-300"
-            >
-              Ajouter
-            </button>
-            &nbsp;&nbsp;&nbsp;
+          <div className="flex w-[20vw] float-right pt-[2vh]">
             <button
               type="button"
               onClick={handleCancelClick}
               className="w-full p-2 bg-gray-custom text-white hover:bg-gray-hover rounded-lg focus:outline-none focus:ring focus:ring-gray-300"
             >
               Annuler
+            </button>&nbsp;&nbsp;&nbsp;
+            <button
+              type="submit"
+              className="w-full p-2 bg-blue-custom text-white rounded-lg hover:bg-vert-custom-hover focus:outline-none focus:ring focus:ring-blue-300"
+            >
+              Ajouter
             </button>
           </div>
         </form>

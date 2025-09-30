@@ -213,7 +213,7 @@ const ConferenceUser = () => {
               )}
             </div>
 
-            <div className="w-[1px] bg-gray dark:bg-gray-700"></div>
+            <div className="w-[1px] bg-bg-shadow"></div>
 
             <div className="w-[33%] pl-2 pr-2">
               <h1 className="text-lg font-semibold mb-4 text-gray dark:text-white-custom">
@@ -282,7 +282,7 @@ const ConferenceUser = () => {
               </div>
             </div>
 
-            <div className="w-[1px] bg-gray dark:bg-gray-700"></div>
+            <div className="w-[1px] bg-bg-shadow"></div>
 
             <div className="w-[33%] pl-4">
               <h1 className="text-lg font-semibold mb-4 text-gray dark:text-white-custom">

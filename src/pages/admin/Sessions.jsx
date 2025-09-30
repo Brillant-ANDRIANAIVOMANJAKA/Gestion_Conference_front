@@ -22,8 +22,8 @@ import axios from "axios";
 import Loading from "../../components/Loading";
 import ModifSessForm from "../Form/ModifSes";
 import ConfirmDelete from "../Form/Sup";
-import { toast } from "react-toastify";
 import VoirSessForm from "../Form/VoirSess";
+import { notification } from "antd";
 
 const Sessions = () => {
   const { user } = useContext(UserContext);
@@ -59,10 +59,18 @@ const Sessions = () => {
       );
       setSessions(updatedSessions);
       setSelectedRows([]);
-      toast.success("Sessions supprimées avec succès");
+      notification.success({
+        message: 'Succès',
+        description: 'Sessions supprimées avec succès',
+        placement: 'topRight',
+      });
     } catch (error) {
       console.error("Erreur lors de la suppression des sessions:", error);
-      toast.error("Erreur lors de la suppression des sessions");
+      notification.error({
+        message: 'Erreur',
+        description: 'Erreur lors de la suppression des sessions.',
+        placement: 'topRight',
+      });
     }
   };
 
@@ -172,7 +180,11 @@ const Sessions = () => {
       setIsDeleteConfirmOpen(false);
 
       fetchSessions();
-      toast.success("Session supprimée avec succès");
+      notification.success({
+        message: 'Succès',
+        description: 'Session supprimée avec succès',
+        placement: 'topRight',
+      });
     } catch (error) {
       console.error("Erreur lors de la suppression de la session:", error);
     }
@@ -247,9 +259,11 @@ const Sessions = () => {
           <button
             disabled={selectedRows.length === 0}
             onClick={handleDeleteClick}
-            className={`px-4 py-2 bg-red-custom  text-white rounded-lg text-xs font-medium transition flex items-center  ${
-              selectedRows.length === 0 ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`px-4 py-2 ${
+              selectedRows.length === 0
+                ? "bg-bg-shadow  text-gray cursor-not-allowed"
+                : "bg-red-custom text-white"
+            } rounded-lg text-xs font-medium transition flex items-center`}
           >
             <AiOutlineDelete className="text-sm" />
             &nbsp; Supression multiple
@@ -411,7 +425,7 @@ const Sessions = () => {
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap border-b">
+                        <td className="px-6 py-4 whitespace-nowrap border-b text-xl">
                           <div className="flex space-x-2">
                             <button 
                             onClick={() => handleVoirSessToggle(row._id)}

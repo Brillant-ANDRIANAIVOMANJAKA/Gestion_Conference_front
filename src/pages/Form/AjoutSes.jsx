@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { notification } from 'antd';
 
 const AjoutSessForm = ({ onClose, load }) => {
   const [titre, setTitre] = useState('');
@@ -35,7 +34,11 @@ const AjoutSessForm = ({ onClose, load }) => {
         const filteredConferences = response.data.filter((conf) => new Date(conf.startDate) > today);
         setConferences(filteredConferences);
       } catch (error) {
-        toast.error('Erreur lors du chargement des conférences.');
+        notification.error({
+          message: "Erreur!",
+          description: "Erreur lors du chargement des conférences",
+          placement: "topRight",
+        });
       }
     };
 
@@ -68,7 +71,12 @@ const AjoutSessForm = ({ onClose, load }) => {
       if (newStartDate > endDate) setEndDate(newStartDate);
     } else {
       setStartDateError(true);
-      toast.error("La date de début doit être dans la plage de la conférence");
+
+      notification.error({
+        message: "Erreur",
+        description: "La date de début doit être dans la plage de la conférence",
+        placement: "topRight",
+      });
     }
   };
 
@@ -79,7 +87,11 @@ const AjoutSessForm = ({ onClose, load }) => {
       setEndDateError(false);
     } else {
       setEndDateError(true);
-      toast.error("La date de fin doit être après la date de début et dans la plage de la conférence");
+      notification.error({
+        message: "Erreur!",
+        description: "La date de fin doit être après la date de début et dans la plage de la conférence",
+        placement: "topRight",
+      });
     }
   };
 
@@ -97,7 +109,11 @@ const AjoutSessForm = ({ onClose, load }) => {
     e.preventDefault();
 
     if (!selectedConference) {
-      toast.error('Veuillez sélectionner une conférence.');
+      notification.error({
+        message: "Erreur",
+        description: "Veuillez sélectionner une conférence",
+        placement: "topRight",
+      });
       return;
     }
 
@@ -123,16 +139,33 @@ const AjoutSessForm = ({ onClose, load }) => {
       setImage(null);
       setImagePreview(null);
       setSelectedConference('');
-      toast.success('Session ajoutée avec succès!');
+      notification.success({
+        message: "Succès",
+        description: "Session ajoutée avec succès!",
+        placement: "topRight",
+      });
       onClose();
       load();
     } catch (error) {
       if (error.response) {
-        toast.error(`Erreur serveur : ${error.response.data.message || 'Erreur inconnue'}`);
+        notification.error({
+          message: "Erreur serveur",
+          description: error.response.data.message || "Erreur inconnue",
+          placement: "topRight",
+        });
       } else if (error.request) {
-        toast.error("Aucune réponse du serveur, vérifiez la connexion");
+        notification.error({
+          message: "Erreur",
+          description:"Aucune réponse du serveur, vérifiez la connexion",
+          placement: "topRight",
+        });
+        
       } else {
-        toast.error(`Erreur : ${error.message}`);
+        notification.error({
+          message: "Erreur",
+          description: error.message,
+          placement: "topRight",
+        });
       }
     }
   };
@@ -144,8 +177,8 @@ const AjoutSessForm = ({ onClose, load }) => {
 
   return (
     <div className="flex items-center justify-center bg-gray-100">
-      <div className="bg-white dark:bg-dark-card dark:text-white p-8 rounded-lg shadow-lg w-full max-w-md w-[70vw] mt-[-5vh]">
-        <h2 className="text-2xl font-semibold mb-6 text-gray-800 text-center">Ajouter une Session</h2>
+      <div className="bg-white dark:bg-dark-card dark:text-white p-8 rounded-lg shadow-lg  w-[40vw] mt-[-5vh]">
+        <h2 className="text-2xl font-semibold mb-6 text-blue-custom text-center">Ajouter une Session</h2>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label htmlFor="conference" className="block text-sm font-medium text-gray-700 mb-1">
@@ -155,7 +188,7 @@ const AjoutSessForm = ({ onClose, load }) => {
               id="conference"
               value={selectedConference}
               onChange={handleConferenceChange}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card text-[#669699] dark:border-blue-custom-300 p-3 border border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               required
             >
               <option value="" disabled>
@@ -178,7 +211,7 @@ const AjoutSessForm = ({ onClose, load }) => {
               id="titre"
               value={titre}
               onChange={(e) => setTitre(e.target.value)}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card text-[#669699] p-3 dark:border-blue-custom-300 border border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               placeholder="Titre"
               required
             />
@@ -192,7 +225,7 @@ const AjoutSessForm = ({ onClose, load }) => {
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card p-3 border text-[#669699]  dark:border-blue-custom-300 border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               placeholder="Description de la session"
               rows="4"
               required
@@ -211,7 +244,7 @@ const AjoutSessForm = ({ onClose, load }) => {
                 onChange={handleStartDateChange}
                 min={conferenceDates.start}
                 max={conferenceDates.end}
-                className="dark:bg-dark-card w-[13vw] p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="dark:bg-dark-card w-[17vw]  dark:border-blue-custom-300 text-[#669699] p-3 border border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
             />
             </div>
@@ -226,28 +259,28 @@ const AjoutSessForm = ({ onClose, load }) => {
                 onChange={handleEndDateChange}
                 min={startDate || conferenceDates.start}
                 max={conferenceDates.end}
-                className={`dark:bg-dark-card w-[13vw] p-3 border rounded-lg focus:outline-none ${
-                  endDateError ? 'border-red-500' : 'border-gray-custom'
+                className={`dark:bg-dark-card w-[17vw] text-[#669699]  dark:border-blue-custom-300 p-3 border rounded-lg focus:outline-none ${
+                  endDateError ? 'border-red-500' : 'border-bg-shadow'
                 } focus:border-blue-custom`}
                 required
               />
             </div>
           </div>
 
-          <div className="flex w-[20vw] ml-[7.2vw] pt-[2vh]">
-            <button
-              type="submit"
-              className="w-full p-2 bg-blue-custom text-white rounded-lg hover:bg-vert-custom-hover focus:outline-none focus:ring focus:ring-blue-300"
-            >
-              Ajouter
-            </button>
-            &nbsp;&nbsp;&nbsp;
+          <div className="flex w-[20vw] ml-[7.2vw] pt-[2vh] float-right">
             <button
               type="button"
               onClick={handleCancelClick}
               className="w-full p-2 bg-gray-custom text-white hover:bg-gray-hover rounded-lg focus:outline-none focus:ring focus:ring-gray-300"
             >
               Annuler
+            </button>
+            &nbsp;&nbsp;&nbsp;
+            <button
+              type="submit"
+              className="w-full p-2 bg-blue-custom text-white rounded-lg hover:bg-vert-custom-hover focus:outline-none focus:ring focus:ring-blue-300"
+            >
+              Ajouter
             </button>
           </div>
         </form>

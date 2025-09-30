@@ -148,7 +148,7 @@ const Session = () => {
           isAjoutSessVisible ? "top-10" : "-top-[120vh]"
         }`}
       >
-        <AjoutSessForm onClose={handleShadowClick} />
+        <AjoutSessForm load={fetchSessions} onClose={handleShadowClick} />
       </div>
       <div
           className={`fixed z-[44] right-1/2 transform translate-x-1/2 transition-all duration-300 ${

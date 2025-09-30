@@ -98,11 +98,11 @@ const Sidebar = ({ menuItems = [], theme, setTheme, userRole }) => {
           className="flex items-center space-x-2 p-2 bg-dark-bg rounded-lg"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
-          <img src={user.profil} alt="profil" className="h-10 w-10 rounded-full" />
+          <img style={{objectFit: "cover"}} src={user.profil} alt="profil" className="h-10 w-12 rounded-full" />
           <div className="flex flex-col">
-            <span style={{ fontSize: "13px" }}>
-              {user.nom} ({userRole})
-            </span>
+          <span style={{ fontSize: "13px" }}>
+  {user.nom.length > 12 ? user.nom.slice(0, 12) + ".." : user.nom} ({userRole})
+</span>
             <div className="flex items-center">
               <span className="h-2 w-2 bg-green-400 rounded-full mr-1"></span>
               <span style={{ fontSize: "13px" }} className="text-green-400">

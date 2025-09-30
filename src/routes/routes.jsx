@@ -14,6 +14,8 @@ import Conference from '../pages/moderateurs/Conferences';
 import Session from '../pages/moderateurs/Sessions';
 import Participant from '../pages/moderateurs/Participants';
 import ProtectedRoute from './ProtectedRoute';
+import ResetPassword from '../pages/auth/ResetPassword';
+import VerifyCode from '../pages/auth/VerifyCode';
 
 function Rout() {
   return (
@@ -22,6 +24,8 @@ function Rout() {
         <Route path="/login" element={<Login />} />
         <Route path="/signUp" element={<SignUp />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/verify-code" element={<VerifyCode />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/admin_dashboard" element={<ProtectedRoute><AdminHome /></ProtectedRoute>}/>
         <Route path="/moderateur_dashboard" element={<ProtectedRoute><ModeratorHome /></ProtectedRoute>}/>
         <Route path="/user_dashboard" element={<ProtectedRoute><UserHome /></ProtectedRoute>}/>

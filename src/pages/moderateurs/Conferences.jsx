@@ -210,7 +210,7 @@ const Conference = () => {
                 />
               )}
             </div>
-            <div className="w-[1px] bg-gray dark:bg-gray-700"></div>
+            <div className="w-[1px] bg-bg-shadow dark:bg-gray-700"></div>
             <div className="w-[50%] pl-4">
               <h1 className="text-lg font-semibold mb-4 text-gray dark:text-white-custom">
                 Conférences en cours

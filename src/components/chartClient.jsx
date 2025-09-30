@@ -4,27 +4,36 @@ import axios from "axios";
 
 const ChartClient = () => {
   const [data, setData] = useState([]);
-  const [totalConferences, setTotalConferences] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(
+        const conferenceResponse = await axios.get(
           "http://localhost:8000/api/conferences/conferences"
         );
-        const userId = localStorage.getItem("userId");
-        const userConferences = response.data.filter(
-          (conference) => conference.creePar === userId
+        const sessionResponse = await axios.get(
+          "http://localhost:8000/api/sessions/sessions"
         );
 
+        const userId = localStorage.getItem("userId");
+        
+        const totalConferences = conferenceResponse.data.length;
+        const totalSessions = sessionResponse.data.sessions.length;
+        
+        let totalParticipants = 0;
+        conferenceResponse.data.forEach(conference => {
+          totalParticipants += conference.participants ? conference.participants.length : 0;
+        });
+
         const newData = [
-          { name: "Conferences", value: userConferences.length, color: "#0098A4" },
-          { name: "Sessions", value: 7, color: "#3d4d68" }, 
-          { name: "Participants", value: 8, color: "#FF3C0E" }, 
+          { name: "Conférences", value: totalConferences, color: "#0098A4" },
+          { name: "Sessions", value: totalSessions, color: "#3d4d68" },
+          { name: "Participants", value: totalParticipants, color: "#227B1B" },
         ];
 
         setData(newData);
-        setTotalConferences(userConferences.length);
+        setTotalItems(totalConferences + totalSessions + totalParticipants);
       } catch (error) {
         console.error("Erreur lors de la récupération des données :", error);
       }
@@ -60,7 +69,7 @@ const ChartClient = () => {
             className="text-gray text-3xl font-bold dark:text-white"
             style={{ marginLeft: "10px", marginTop: "10px" }}
           >
-            {totalConferences}
+            {totalItems}
           </p>
         </div>
       </div>
@@ -76,9 +85,9 @@ const ChartClient = () => {
           }}
           className="text-xl font-bold mb-4 text-blue-custom"
         >
-          Statistique Regroupée
+          Statistiques regroupées
         </h2>
-        <div className="space-y-4">
+        <div className="space-y-4 mt-10">
           {data.map((entry, index) => (
             <div key={index} className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
@@ -88,11 +97,11 @@ const ChartClient = () => {
                 ></span>
                 <span>{entry.name}</span>
               </div>
-              <div className="w-1/2 bg-gray-200 dark:bg-white rounded-full h-2 ml-4">
+              <div className="w-3 bg-gray-200 dark:bg-white rounded-full h-2 ml-4">
                 <div
                   className="h-2 rounded-full"
                   style={{
-                    width: `${(entry.value / totalConferences) * 100}%`,
+                    width: `${(entry.value / Math.max(...data.map(d => d.value))) * 100}%`,
                     backgroundColor: entry.color,
                   }}
                 ></div>
@@ -107,3 +116,4 @@ const ChartClient = () => {
 };
 
 export default ChartClient;
+

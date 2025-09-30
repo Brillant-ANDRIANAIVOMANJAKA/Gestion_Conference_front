@@ -10,7 +10,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
-const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
+const AuthForm = ({ isSignUp = false, onSubmit, errors = {} }) => {
   const [email, setEmail] = useState("");
   const [mdp, setMdp] = useState("");
   const [nom, setNom] = useState("");
@@ -31,7 +31,7 @@ const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
 
   return (
     <div
-      className="relative flex items-center justify-center w-full h-screen bg-cover bg-center sm:bg-none md:bg-[url('/conf.jpg')]"
+      className="relative flex items-center justify-center w-full h-screen bg-cover bg-center sm:bg-none md:bg-[url('/ca2e.jpg')]"
       style={{
         borderImage: "fill 0 linear-gradient(#0003, #000)",
       }}
@@ -53,7 +53,7 @@ const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
         className="bg-white bg-opacity-90 p-10 shadow-md w-full log_mob "
         style={{ width: "40vw", marginLeft: "225px", height: "100vh" }}
       >
-        <img 
+        <img
           style={{
             width: "12vw",
             textAlign: "center",
@@ -68,7 +68,7 @@ const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
           {isSignUp && (
             <div className="mb-5">
               <label className="block text-sm font-semibold text-black">
-                Nom 
+                Nom
               </label>
               <div className="mb-5  flex items-center border border-gray-custom rounded-lg px-3 py-2 focus-within:border-[#4fb1b8] transition-colors">
                 <AiOutlineUser size={20} className="text-gray-custom" />
@@ -113,38 +113,45 @@ const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
                 required
               />
             </div>
-            {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+            {errors.email && (
+              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+            )}
           </div>
-
-          <div className="mb-5">
-            <label className="block text-sm font-semibold text-black">
-              Mot de passe
-            </label>
-            <div className="flex items-center border border-gray rounded-lg px-3 py-2 focus-within:border-[#4fb1b8] transition-colors">
-              <AiOutlineLock size={20} className="text-gray-600" />
-              <input
-                type={showPassword ? "text" : "password"}
-                value={mdp}
-                onChange={(e) => setMdp(e.target.value)}
-                placeholder="Entrez votre mot de passe"
-                className="ml-2 w-full border-none outline-none text-sm bg-transparent"
-                required
-              />
-              <button
-                type="button"
-                onClick={togglePasswordVisibility}
-                className="ml-2"
-              >
-                {showPassword ? (
-                  <AiOutlineEyeInvisible size={20} className="text-gray-600" />
-                ) : (
-                  <AiOutlineEye size={20} className="text-gray-600" />
-                )}
-              </button>
+          {!isSignUp && (
+            <div className="mb-5">
+              <label className="block text-sm font-semibold text-black">
+                Mot de passe
+              </label>
+              <div className="flex items-center border border-gray rounded-lg px-3 py-2 focus-within:border-[#4fb1b8] transition-colors">
+                <AiOutlineLock size={20} className="text-gray-600" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={mdp}
+                  onChange={(e) => setMdp(e.target.value)}
+                  placeholder="Entrez votre mot de passe"
+                  className="ml-2 w-full border-none outline-none text-sm bg-transparent"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={togglePasswordVisibility}
+                  className="ml-2"
+                >
+                  {showPassword ? (
+                    <AiOutlineEyeInvisible
+                      size={20}
+                      className="text-gray-600"
+                    />
+                  ) : (
+                    <AiOutlineEye size={20} className="text-gray-600" />
+                  )}
+                </button>
+              </div>
+              {errors.mdp && (
+                <p className="text-red-500 text-xs mt-1">{errors.mdp}</p>
+              )}
             </div>
-            {errors.mdp && <p className="text-red-500 text-xs mt-1">{errors.mdp}</p>}
-          </div>
-
+          )}
           {!isSignUp && (
             <>
               <button
@@ -155,7 +162,7 @@ const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
               </button>
               <div
                 className=" flex justify-between items-center w-full max-w-md mb-5"
-                style={{ width: "100%", marginTop: "20px"}}
+                style={{ width: "100%", marginTop: "20px" }}
               >
                 <div className="flex items-center">
                   <input
@@ -186,10 +193,11 @@ const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
                 </span>
               </p>
 
-              <p className="separator text-sm flex justify-center mt-3">Ou</p>
+              {/* <p className="separator text-sm flex justify-center mt-3">Ou</p> */}
 
-              <div className="oauth-buttons mt-3 flex justify-center gap-4">
-                <button className="oauth-button google-button flex items-center justify-center border border-gray-300 rounded-lg px-4 py-2">
+              {/* <div className="oauth-buttons mt-3 flex justify-center gap-4">
+                <button 
+                className="oauth-button google-button flex items-center justify-center border border-gray-300 rounded-lg px-4 py-2">
                   <FcGoogle size={24} />
                   <span className="ml-2 text-sm font-medium">Google</span>
                 </button>
@@ -198,7 +206,7 @@ const AuthForm = ({ isSignUp = false, onSubmit , errors = {} }) => {
                   <FaApple size={24} />
                   <span className="ml-2 text-sm font-medium">Apple</span>
                 </button>
-              </div>
+              </div> */}
             </>
           )}
 

@@ -7,7 +7,7 @@ const LogoutConfirmation = ({ onConfirm, onCancel }) => {
       <div className="fixed inset-0 bg-bg-shadow backdrop-blur-sm z-10" />
 
       <div
-        className="bg-white dark:bg-dark-card rounded-lg shadow-lg p-4 z-20"
+        className="bg-white dark:bg-dark-bg rounded-lg shadow-lg p-4 z-20"
         style={{
           backdropFilter: "blur(5px)",
         }}
@@ -16,16 +16,16 @@ const LogoutConfirmation = ({ onConfirm, onCancel }) => {
         <p className='dark:text-white text-gray'>Êtes-vous sûr de vouloir vous déconnecter ?</p>
         <div className="mt-4 flex justify-end">
           <button
-            onClick={onConfirm}
-            className="bg-red-custom text-white px-4 py-2 rounded-md hover:bg-red-700 mr-2"
-          >
-            Déconnexion
-          </button>
-          <button
             onClick={onCancel}
-            className="bg-gray-custom text-white px-4 py-2 rounded-md hover:bg-gray-400 "
+            className="bg-gray-custom text-white px-4 py-2 rounded-md hover:bg-gray-400 mr-2"
           >
             Annuler
+          </button>
+          <button
+            onClick={onConfirm}
+            className="bg-red-custom text-white px-4 py-2 rounded-md hover:bg-red-custom"
+          >
+            Déconnexion
           </button>
         </div>
       </div>

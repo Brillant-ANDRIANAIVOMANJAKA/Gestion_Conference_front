@@ -3,12 +3,17 @@ import axios from "axios";
 import { FaLocationDot } from "react-icons/fa6";
 import InscrireForm from "../pages/Form/Inscrire";
 import { CgDanger } from "react-icons/cg";
+import { notification } from "antd";
+import EventCardSkeleton from "./Skeleton";
+import { motion} from "framer-motion";
+import { FaCheckCircle, FaLock, FaRegCalendarTimes } from "react-icons/fa";
 
 const EventCard = ({ searchQuery }) => {
   const [conferences, setConferences] = useState([]);
   const [isInscrireVisible, setIsInscrireVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedConferenceId, setSelectedConferenceId] = useState(null);
+  const [selectedConference, setSelectedConference] = useState(null);
   const [userId, setUserId] = useState(null);
   const [participants, setParticipants] = useState([]);
 
@@ -23,7 +28,11 @@ const EventCard = ({ searchQuery }) => {
         await axios.delete(
           `http://localhost:8000/api/participants/participants/${participant._id}`
         );
-        toast.success('Vous avez annulé votre inscription à cette conférence');
+        notification.success({
+          message: "Inscription annulée",
+          description: "Vous avez annulé votre inscription à cette conférence.",
+          placement: "topRight",
+        });
         fetchParticipants();
       } else {
         console.log("Aucune inscription trouvée pour cette conférence");
@@ -35,6 +44,14 @@ const EventCard = ({ searchQuery }) => {
 
   const handleInscrireToggle = () => {
     setIsInscrireVisible(!isInscrireVisible);
+  };
+
+  const handleCardClick = (conference) => {
+    setSelectedConference(conference);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedConference(null);
   };
 
   const handleShadowClick = () => {
@@ -118,9 +135,9 @@ const EventCard = ({ searchQuery }) => {
     }
 
     if (months > 0) return `il y a ${months} mois`;
-    if (days > 0) return `il y a ${days} jours`;
-    if (hours > 0) return `il y a ${hours} heures`;
-    if (minutes > 0) return `il y a ${minutes} minutes`;
+    if (days > 0) return `il y a ${days} j`;
+    if (hours > 0) return `il y a ${hours} h`;
+    if (minutes > 0) return `il y a ${minutes} min`;
     return `il y a quelques secondes`;
   };
 
@@ -144,8 +161,10 @@ const EventCard = ({ searchQuery }) => {
     return today >= closingDate;
   };
 
+  
+
   if (isLoading) {
-    return <p className="text-center">Chargement...</p>;
+   return <EventCardSkeleton/>
   }
 
   return (
@@ -158,7 +177,7 @@ const EventCard = ({ searchQuery }) => {
       )}
 
       {filteredConferences.length > 0 ? (
-        filteredConferences .map((conference) => (
+        filteredConferences.map((conference) => (
           <div
             key={conference._id}
             className="rounded-lg shadow p-6 bg-white w-[72.2vw] h-[60vh] mb-2 dark:bg-dark-bg dark:text-white"
@@ -182,8 +201,9 @@ const EventCard = ({ searchQuery }) => {
 
             <div className="flex">
               <img
-                className="object-cover rounded-lg"
+                className="object-cover rounded-lg cursor-pointer"
                 src={`http://localhost:8000/${conference.image}`}
+                onClick={() => handleCardClick(conference)}
                 alt="event"
                 style={{ width: "30vw", height: "40vh", borderRadius: "10px" }}
                 onError={(e) => {
@@ -197,7 +217,8 @@ const EventCard = ({ searchQuery }) => {
                     {conference.titre}
                   </h2>
                   <p className="mt-5 ml-5 text-ellipsis overflow-hidden -webkit-line-clamp-5 -webkit-box -webkit-box-orient-vertical">
-                    {conference.description}
+                    {conference.description.slice(0, 260) +
+                      (conference.description.length > 260 ? "..." : "")}
                   </p>
                 </div>
 
@@ -224,20 +245,16 @@ const EventCard = ({ searchQuery }) => {
 
                   <div className="flex justify-center items-center">
                     {new Date(conference.endDate) < new Date() ? (
-                      <button
-                        className="bg-gray-custom text-white px-4 py-2 rounded-lg mr-5 cursor-not-allowed"
-                        disabled
-                      >
-                        Terminé
-                      </button>
+                       <span className="text-gray mr-5">
+                       <FaRegCalendarTimes className="inline-block mr-2" />
+                       Terminé
+                     </span>
                     ) : isUserInscribed(conference._id) ? (
                       getParticipantStatus(conference._id) === "CONFIRMER" ? (
-                        <button
-                          className="bg-blue-custom text-white px-4 py-2 rounded-lg mr-5 cursor-not-allowed"
-                          disabled
-                        >
+                        <span className="text-blue-custom mr-5">
+                          <FaCheckCircle className="inline-block mr-2" />
                           Déjà inscrit
-                        </button>
+                        </span>
                       ) : (
                         <button
                           onClick={() =>
@@ -249,12 +266,10 @@ const EventCard = ({ searchQuery }) => {
                         </button>
                       )
                     ) : isInscriptionClosed(conference.startDate) ? (
-                      <button
-                        className="bg-gray text-white px-4 py-2 rounded-lg mr-5 cursor-not-allowed"
-                        disabled
-                      >
-                        Inscription fermée
-                      </button>
+                      <span className="text-gray-500 mr-5">
+                      <FaLock className="inline-block mr-2" />
+                      Inscription fermée
+                    </span>
                     ) : (
                       <button
                         onClick={() => handleInscrireClick(conference._id)}
@@ -270,9 +285,96 @@ const EventCard = ({ searchQuery }) => {
           </div>
         ))
       ) : (
-        <div className="mt-[37vh]">  
-        <CgDanger className="text-red-custom ml-[35vw] mb-3 text-3xl text-center mb-1" />       
-          <p className="text-center text-red-custom">Aucune conférence trouvée.</p>
+        <div className="mt-[37vh]">
+          <CgDanger className="text-red-custom ml-[35vw] mb-3 text-3xl text-center mb-1" />
+          <p className="text-center text-red-custom">
+            Aucune conférence trouvée.
+          </p>
+        </div>
+      )}
+
+      {selectedConference && (
+        <div className="fixed inset-0 z-[50] flex items-center top-[-5vh] justify-center bg-black bg-opacity-50 ">
+          <motion.div 
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={{ duration: 0.3 }}>
+          <div 
+          className="relative bg-white dark:bg-dark-bg rounded-lg shadow-lg p-6 w-[80vw] mt-2 h-[85vh] transition-transform transform scale-100">
+            <button
+              className="absolute top-4 right-4 text-gray-500"
+              onClick={handleCloseModal}
+            >
+              ✖
+            </button>
+
+            <div className="flex items-center space-x-4 mb-4">
+              <img
+                className="w-12 h-12 rounded-full"
+                src={selectedConference.profil}
+                alt="user profile"
+              />
+              <div>
+                <p className="text-sm font-medium text-gray-900 font-semibold">
+                  {selectedConference.nom || "Organisateur"}{" "}
+                  {selectedConference.prenom || "inconnu"}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {timeAgo(selectedConference.createdAt)}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex">
+              <img
+                className="object-cover rounded-lg cursor-pointer"
+                src={`http://localhost:8000/${selectedConference.image}`}
+                alt="event"
+                style={{ width: "35vw", height: "65vh", borderRadius: "10px" }}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = "conf.jpg";
+                }}
+              />
+              <div className="text-gray-300 dark:bg-dark-bg dark:text-white flex-1 ml-4 bg-white">
+                <div className="mb-4">
+                  <h2 className="text-xl font-semibold text-blue-custom ml-5">
+                    {selectedConference.titre}
+                  </h2>
+                  <p className="mt-5 ml-5 text-ellipsis overflow-hidden -webkit-line-clamp-5 -webkit-box -webkit-box-orient-vertical">
+                    {selectedConference.description}
+                  </p>
+                </div>
+
+                <div className="mb-4">
+                  <p className="text-sm font-medium text-gray-300 ml-5">
+                    <span className="font-semibold">
+                      {formatDate(
+                        selectedConference.startDate,
+                        selectedConference.endDate
+                      )}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="mb-4">
+                  <p className="flex mt-2 ml-4 text-xs font-bold text-black dark:text-white">
+                    <FaLocationDot className="text-blue-custom" />
+                    &nbsp;&nbsp; Lieu : CA2E andrainjato Fianarantsoa
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between w-[38vw] h-[5vh] mt-10">
+                  <p className="ml-5">
+                    📌 Inscrivez-vous maintenant et découvrez <br />
+                    &nbsp;&nbsp; &nbsp; &nbsp; les innovations du secteur !
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          </motion.div>
         </div>
       )}
 

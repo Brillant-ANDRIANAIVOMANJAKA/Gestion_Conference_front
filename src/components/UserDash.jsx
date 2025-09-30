@@ -19,6 +19,7 @@ import { AiOutlineLeft } from "react-icons/ai";
 import DetUser from "./DetUser";
 import { UserContext } from "./UserProvider";
 import LogoutConfirmation from "./LogoutConfirmation";
+import Notifications from "./notify";
 
 const UserDashboard = ({ children, initialActiveLink }) => {
   const {user} = useContext(UserContext);
@@ -26,38 +27,44 @@ const UserDashboard = ({ children, initialActiveLink }) => {
   const [activeLink, setActiveLink] = useState(initialActiveLink);
   const [previousActiveLink, setPreviousActiveLink] = useState(initialActiveLink);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isConfirmLogoutOpen, setIsConfirmLogoutOpen] = useState(false);
   const [showStatU, setShowStatU] = useState(true);
   const [showDetProfU, setShowDetProfU] = useState(false);
-  const [isConfirmLogoutOpen, setIsConfirmLogoutOpen] = useState(false);
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
+  const [notificationCount, setNotificationCount] = useState(0);
 
 const handleSearchChange = (e) => {
   setSearchQuery(e.target.value);
 };
-  
-  useEffect(() => {
+
+const handleNotificationCountChange = (count) => {
+  setNotificationCount(count);
+};
+
+useEffect(() => {
     if (user) {
       console.log("User data:", user);
     }
   }, [user]);
 
-  const handleLogouteClick = () => {
-    setIsConfirmLogoutOpen(true);
-  };
 
   const confirmLogout = () => {
     console.log("Déconnexion confirmée");
     setIsConfirmLogoutOpen(false);
     localStorage.clear(); 
     navigate('/login', { replace: true });
-
+    
     window.history.pushState(null, '', window.location.href);
     window.addEventListener('popstate', () => {
-    navigate('/login', { replace: true });
+      navigate('/login', { replace: true });
     });
   };
 
+  const handleLogouteClick = () => {
+    setIsConfirmLogoutOpen(true);
+  };
+  
   const cancelLogout = () => {
     setIsConfirmLogoutOpen(false);
   };
@@ -193,7 +200,13 @@ const handleSearchChange = (e) => {
                   activeLink === "a3" ? "active" : ""
                 }`}
               >
-                <FaBell className="text-xl" /> &nbsp; Notifications
+                <FaBell className="text-xl" />
+                {notificationCount > 0 && (
+                  <span className="mt-[-2vh] ml-[-0.5vw] w-4 h-4 bg-red-500 text-white text-xs rounded-full px-1">
+                    {notificationCount}
+                  </span>
+                )}
+                 &nbsp; Notifications
               </Link>
             </div>
             <div className="relative">
@@ -304,46 +317,12 @@ const handleSearchChange = (e) => {
           {isNotificationOpen && (
             <div
               id="notify"
-              className="w-full md:w-[22vw] h-[86vh] rounded-l-lg bg-white-custom absolute top-[86px] right-0 z-[2] p-4 dark:bg-dark-bg dark:text-white z-[44]"
+              className="w-full md:w-[22vw] h-[86vh] rounded-l-lg bg-white absolute top-[86px] right-0 z-[2] p-4 dark:bg-dark-bg dark:text-white z-[44]"
             >
               <h1 className="text-xl text-gray font-semibold mb-4">
                 Notifications
               </h1>
-              <div className="space-y-4 overflow-y-auto">
-                <div className="cursor-pointer bg-white p-4 rounded-md hover:bg-bg-shadow dark:hover:bg-dark-card flex items-center dark:bg-dark-bg dark:text-white">
-                  <div className="flex-shrink-0 bg-blue-custom text-white p-2 rounded-full">
-                    <HiOutlineInformationCircle className="w-5 h-5" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium">
-                      Nouvelle conférence ajoutée
-                    </p>
-                    <p className="text-xs text-gray-500">Il y a 10 minutes</p>
-                  </div>
-                </div>
-
-                <div className="cursor-pointer bg-white p-4 rounded-md flex hover:bg-bg-shadow items-center dark:hover:bg-dark-card dark:bg-dark-bg dark:text-white">
-                  <div className="flex-shrink-0 bg-green-500 text-white p-2 rounded-full">
-                    <HiCheck className="w-5 h-5" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium">Session confirmée</p>
-                    <p className="text-xs text-gray-500">Il y a 1 heure</p>
-                  </div>
-                </div>
-
-                <div className="cursor-pointer bg-white p-4 rounded-md flex hover:bg-bg-shadow items-center dark:hover:bg-dark-card dark:bg-dark-bg dark:text-white">
-                  <div className="flex-shrink-0 bg-red-500 text-white p-2 rounded-full">
-                    <HiX className="w-5 h-5" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium">
-                      Problème avec l'inscription
-                    </p>
-                    <p className="text-xs text-gray-500">Il y a 2 heures</p>
-                  </div>
-                </div>
-              </div>
+              <Notifications onNotificationCountChange={handleNotificationCountChange}/>
               <button className="w-full mt-4 py-2 bg-blue-custom text-white rounded-md hover:bg-bg-card">
                 Marquer toutes comme lues
               </button>

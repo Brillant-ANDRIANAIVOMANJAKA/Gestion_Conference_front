@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { notification } from "antd";
 
 const VoirSessForm = ({ onClose, load, sessionId }) => {
   const [titre, setTitre] = useState("");
@@ -44,7 +43,11 @@ const VoirSessForm = ({ onClose, load, sessionId }) => {
           setConferenceTitle("Conférence non spécifiée");
         }
       } catch (error) {
-        toast.error("Erreur lors du chargement des données.");
+        notification.error({
+          message: "Erreur",
+          description:"Erreur lors du chargement des données.",
+          placement: "topRight",
+        });
       } finally {
         setLoading(false);
       }

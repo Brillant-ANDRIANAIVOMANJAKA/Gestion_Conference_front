@@ -283,7 +283,11 @@ const Participant = () => {
                         <div className="flex flex-col ml-1 mr-2">
                           <div className="flex-1 w-[17vw]">
                             <h2 className="text-sm font-bold text-blue-custom">
-                              {conference.titre}
+                            {conference.titre
+                              .split(" ")
+                              .slice(0, 3)
+                              .join(" ")}
+                              ...
                             </h2>
                             <p className="text-sm text-gray dark:text-gray">
                               {conference.description

@@ -2,8 +2,7 @@ import React, { useState, useContext, useEffect, useRef } from 'react';
 import { AiOutlineEdit } from 'react-icons/ai';
 import { UserContext } from '../../components/UserProvider';
 import axios from 'axios';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { notification } from 'antd';
 
 const VoirProfil = ({ isVoirProfilOpen, handleCloseVoirProfil }) => {
   const { user, setUser } = useContext(UserContext);
@@ -35,7 +34,11 @@ const VoirProfil = ({ isVoirProfilOpen, handleCloseVoirProfil }) => {
   const handleSave = async () => {
     const userId = localStorage.getItem('userId');
     if (!userId) {
-      toast.error("L'ID utilisateur est manquant dans le stockage local.");
+      notification.error({
+        message: 'Erreur',
+        description: 'L\'ID utilisateur est manquant dans le stockage local.',
+        placement: 'topRight',
+      });
       return;
     }
 
@@ -57,12 +60,20 @@ const VoirProfil = ({ isVoirProfilOpen, handleCloseVoirProfil }) => {
       });
 
       handleCloseVoirProfil();
-      toast.success("Profil mis à jour avec succès !");
+      notification.success({
+        message: "Succès",
+        description: "Profil mis à jour avec succès !",
+        placement: "topRight",
+      });
       console.log("Réponse de l'API :", response.data);
       setIsEditing(false);
     } catch (error) {
       console.error("Erreur lors de la mise à jour du profil :", error);
-      toast.error("Erreur lors de la mise à jour du profil !");
+      notification.error({
+        message: "Erreur",
+        description:"Erreur lors de la mise à jour du profil !",
+        placement: "topRight",
+      });
     }
   };
 
@@ -95,10 +106,10 @@ const VoirProfil = ({ isVoirProfilOpen, handleCloseVoirProfil }) => {
           w-[30vw] h-[70vh] z-50 dark:bg-dark-card transition-all duration-500
           ${isVoirProfilOpen ? 'top-1/2 -translate-y-1/2' : 'top-[120vh]'}`}
       >
-        <h2 className="text-xl text-gray mb-4 dark:text-white text-center mb-2">Détails Profil</h2>
+        <h2 className="text-xl text-blue-custom mb-4 dark:text-white text-center mb-2">Détails Profil</h2>
 
         <div className="relative w-[8vw] h-[16vh] mx-auto mb-10 mt-10">
-          <img src={profileImage} alt="Profile" className="w-full h-full rounded-full border-2 border-gray dark:border-gray" />
+          <img src={profileImage} style={{objectFit: "cover"}} alt="Profile" className="w-full h-full rounded-full border-2 border-blue-custom dark:border-gray" />
           {isEditing && (
             <label htmlFor="profile-image" className="absolute bottom-0 right-0 bg-blue-custom rounded-full p-1 cursor-pointer">
               <AiOutlineEdit className="text-white" />
@@ -111,6 +122,7 @@ const VoirProfil = ({ isVoirProfilOpen, handleCloseVoirProfil }) => {
               accept="image/*"
               onChange={handleImageChange}
               className="hidden"
+              style={{objectFit: "cover"}}
             />
           )}
         </div>
@@ -153,16 +165,15 @@ const VoirProfil = ({ isVoirProfilOpen, handleCloseVoirProfil }) => {
           {isEditing ? (
             <>
               <button
-                onClick={handleSave}
-                className="bg-blue-custom text-white px-4 py-2 rounded-lg hover:bg-vert-custom-hover"
-              >
-                Enregistrer
-              </button>
-              <button
                 onClick={handleCancel}
-                className="ml-2 bg-gray text-white px-4 py-2 rounded-lg hover:bg-gray-hover"
+                className=" bg-gray text-white px-4 py-2 rounded-lg hover:bg-gray-hover"
               >
                 Annuler
+              </button>
+              <button
+                onClick={handleSave}
+              >
+                Enregistrer
               </button>
             </>
           ) : (

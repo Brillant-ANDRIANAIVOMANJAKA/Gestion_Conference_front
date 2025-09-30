@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { notification } from "antd";
 
 const ModifSessForm = ({ onClose, load, sessionId }) => {
   const [titre, setTitre] = useState("");
@@ -56,7 +55,11 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
         );
         setConferences(filteredConferences);
       } catch (error) {
-        toast.error("Erreur lors du chargement des conférences.");
+        notification.error({
+          message: 'Erreur',
+          description: 'Erreur lors du chargement des conférences.',
+          placement: 'topRight',
+        });
       }
     };
 
@@ -90,7 +93,11 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
         }
       } catch (error) {
         console.error("Erreur lors du chargement de la session:", error);
-        toast.error("Erreur lors du chargement de la session.");
+        notification.error({
+          message: 'Erreur',
+          description: 'Erreur lors du chargement de la session',
+          placement: 'topRight',
+        });
       }
     };
 
@@ -130,7 +137,11 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
       if (newStartDate > endDate) setEndDate(newStartDate);
     } else {
       setStartDateError(true);
-      toast.error("La date de début doit être dans la plage de la conférence");
+      notification.error({
+        message: 'Erreur',
+        description: 'La date de début doit être dans la plage de la conférence',
+        placement: 'topRight',
+      });
     }
   };
 
@@ -141,9 +152,11 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
       setEndDateError(false);
     } else {
       setEndDateError(true);
-      toast.error(
-        "La date de fin doit être après la date de début et dans la plage de la conférence"
-      );
+      notification.error({
+        message: 'Erreur',
+        description: 'La date de fin doit être après la date de début et dans la plage de la conférence',
+        placement: 'topRight',
+      });
     }
   };
 
@@ -151,7 +164,11 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
     e.preventDefault();
 
     if (!selectedConference) {
-      toast.error("Veuillez sélectionner une conférence.");
+      notification.error({
+        message: 'Erreur',
+        description: 'Veuillez sélectionner une conférence.',
+        placement: 'topRight',
+      });
       return;
     }
 
@@ -181,18 +198,33 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
       setImage(null);
       setImagePreview(null);
       setSelectedConference("");
-      toast.success("Session modifiée avec succès!");
+      notification.success({
+        message: "Succès",
+        description: "Session modifiée avec succès!",
+        placement: "topRight",
+      });
       onClose();
       load();
     } catch (error) {
       if (error.response) {
-        toast.error(
-          `Erreur serveur : ${error.response.data.message || "Erreur inconnue"}`
-        );
+        notification.error({
+          message: "Erreur serveur",
+          description: error.response.data.message || "Erreur inconnue",
+          placement: "topRight",
+        });
       } else if (error.request) {
-        toast.error("Aucune réponse du serveur, vérifiez la connexion");
+        notification.error({
+          message: "Erreur",
+          description:"Aucune réponse du serveur, vérifiez la connexion",
+          placement: "topRight",
+        });
+        
       } else {
-        toast.error(`Erreur : ${error.message}`);
+        notification.error({
+          message: "Erreur",
+          description: error.message,
+          placement: "topRight",
+        });
       }
     }
   };
@@ -204,8 +236,8 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
 
   return (
     <div className="flex items-center justify-center bg-gray-100">
-      <div className="bg-white dark:bg-dark-card dark:text-white p-8 rounded-lg shadow-lg w-full max-w-md w-[70vw] mt-[-5vh]">
-        <h2 className="text-2xl font-semibold mb-6 text-gray-800 text-center">
+      <div className="bg-white dark:bg-dark-card dark:text-white p-8 rounded-lg shadow-lg w-[40vw] mt-[-5vh]">
+        <h2 className="text-2xl font-semibold mb-6 text-blue-custom text-center">
           Modifier la Session
         </h2>
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -220,7 +252,7 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
               id="conference"
               value={selectedConference}
               onChange={handleConferenceChange}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card text-[#669699] p-3 dark:border-blue-custom-300 border border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               required
             >
               <option value="" disabled>
@@ -246,7 +278,7 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
               id="titre"
               value={titre}
               onChange={(e) => setTitre(e.target.value)}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+              className="w-full dark:bg-dark-card text-[#669699] p-3 dark:border-blue-custom-300 border border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               placeholder="Titre"
               required
             />
@@ -263,7 +295,7 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full dark:bg-dark-card p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+             className="w-full dark:bg-dark-card text-[#669699] p-3 dark:border-blue-custom-300 border bo rder-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
               placeholder="Description de la session"
               rows="4"
               required
@@ -285,7 +317,7 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
                 onChange={handleStartDateChange}
                 min={conferenceDates.start}
                 max={conferenceDates.end}
-                className="dark:bg-dark-card w-[13vw] p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="w-[17vw] dark:bg-dark-card text-[#669699] p-3 dark:border-blue-custom-300 border border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
               />
             </div>
@@ -303,7 +335,7 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
                 onChange={handleEndDateChange}
                 min={startDate}
                 max={conferenceDates.end}
-                className="ml-4 dark:bg-dark-card w-[13vw] p-3 border border-gray-custom rounded-lg focus:outline-none focus:border-blue-custom"
+                className="w-[17vw] dark:bg-dark-card text-[#669699] p-3 dark:border-blue-custom-300 border border-bg-shadow rounded-lg focus:outline-none focus:border-blue-custom"
                 required
               />
             </div>
@@ -311,17 +343,17 @@ const ModifSessForm = ({ onClose, load, sessionId }) => {
 
           <div className="flex justify-end items-center">
             <button
-              type="submit"
-              className="bg-blue-custom text-white px-6 py-2 rounded-lg hover:bg-vert-custom-hover focus:outline-none"
-            >
-              Enregistrer
-            </button>
-            <button
               type="button"
               onClick={handleCancelClick}
-              className="ml-4 bg-gray p-2 pl-4 pr-4 rounded-lg text-white hover:bg-gray-hover dark:text-gray-400 dark:hover:text-gray-200"
+              className="bg-gray p-2 pl-8 pr-8 rounded-lg text-white hover:bg-gray-hover dark:text-gray-400 dark:hover:text-gray-200"
             >
               Annuler
+            </button>
+            <button
+              type="submit"
+              className="ml-4 bg-blue-custom text-white px-6 py-2 rounded-lg hover:bg-vert-custom-hover focus:outline-none"
+            >
+              Enregistrer
             </button>
           </div>
         </form>

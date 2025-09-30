@@ -24,40 +24,36 @@ const ModerateurHome = () => {
   const [totalParticipants, setTotalParticipants] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [showMore, setShowMore] = useState(false);
-  const notificationsPerPage = 5;
+  const notificationsPerPage = 4;
   const defaultNotificationsCount = 2;
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-
         const conferenceResponse = await axios.get(
-          "http://localhost:8000/api/conferences/conferences"
+          `http://localhost:8000/api/conferences/conferences?userId=${user._id}`
         );
         setTotalConferences(conferenceResponse.data.length);
         const ids = conferenceResponse.data.map((conference) => conference._id);
         setConferenceIds(ids);
         console.log("Conference IDs:", ids);
 
-  
         const participantResponse = await axios.get(
-          "http://localhost:8000/api/participants/participants/"
+          `http://localhost:8000/api/participants/participants?userId=${user._id}`
         );
-        console.log(participantResponse.data);
         setTotalParticipants(participantResponse.data.participants.length);
-  
-        // const sessionResponse = await axios.get(
-        //   // "http://localhost:8000/api/sessions/sessions"
-        // );
-        // setTotalSessions(sessionResponse.data.length); 
+
+        const sessionResponse = await axios.get(
+          `http://localhost:8000/api/sessions/sessions?userId=${user._id}`
+        );
+        setTotalSessions(sessionResponse.data.sessions.length);
       } catch (error) {
         console.error("Erreur lors de la récupération des données :", error);
       }
     };
-  
+
     fetchData();
-  }, []);
-  
+  }, [user._id]); 
 
   useEffect(() => {
     localStorage.setItem("theme", theme);
@@ -66,11 +62,11 @@ const ModerateurHome = () => {
   const userRole = user.role || "Moderateur";
 
   const notifications = [
-    { time: "09:00", duration: "30 min", message: "Réunion avec l'équipe technique" },
+    { time: "09:00", duration: "15 min", message: "Réunion avec l'équipe technique" },
     { time: "10:00", duration: "30 min", message: "Conférence sur les bonnes pratiques" },
     { time: "11:00", duration: "1h", message: "Formation sur la sécurité" },
     { time: "13:00", duration: "45 min", message: "Webinaire sur les nouvelles technologies" },
-    { time: "15:00", duration: "30 min", message: "Session Q&A avec les participants" },
+    { time: "15:00", duration: "20 min", message: "Session Q&A avec les participants" },
     { time: "16:30", duration: "1h", message: "Bilan journalier avec l'équipe" },
   ];
 
@@ -133,6 +129,7 @@ const ModerateurHome = () => {
                 src={user.profil}
                 alt="Profil"
                 className="h-28 w-28 rounded-full"
+                style={{objectFit: "cover"}}
               />
             </div>
 
@@ -141,7 +138,8 @@ const ModerateurHome = () => {
                 width: "685px",
                 display: "flex",
                 justifyContent: "space-between",
-                marginTop: "50px",
+                marginTop: "34px",
+                marginBottom: "-12px",
               }}
               className="flex mt-10 bg-danger"
             >

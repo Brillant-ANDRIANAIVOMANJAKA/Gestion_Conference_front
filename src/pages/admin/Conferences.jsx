@@ -8,7 +8,6 @@ import {
   FaSearch,
 } from "react-icons/fa";
 import { Pagination } from "../../components/Pagination";
-import { toast } from "react-toastify";
 import {
   AiOutlineCheck,
   AiOutlineDelete,
@@ -24,6 +23,7 @@ import axios from "axios";
 import Loading from "../../components/Loading";
 import ModifConf from "../Form/ModifConf";
 import { UserContext } from "../../components/UserProvider";
+import { notification } from "antd";
 
 const Conferences = () => {
   const { user } = useContext(UserContext);
@@ -86,7 +86,6 @@ const Conferences = () => {
     "Status",
     "Créé le :",
     "Modifié le :",
-    "Confirmation: ",
     "Actions",
   ];
 
@@ -116,11 +115,18 @@ const Conferences = () => {
           status: newStatus,
         }
       );
-      toast.success(`conférence ${newStatus}`);
+      notification.success({
+        description: `Conférence ${newStatus}.`,
+        placement: "topRight",
+      });
       fetchConferences();
     } catch (error) {
       console.error("Erreur lors de la mise à jour du statut:", error);
-      toast.error("Erreur lors de la mise à jour du statut");
+      notification.error({
+        message: "Erreur",
+        description: "Erreur lors de la mise à jour du statut.",
+        placement: "topRight",
+      });
     }
   };
 
@@ -167,10 +173,18 @@ const Conferences = () => {
 
       setTableRows(remainingConferences);
       setSelectedRows([]);
-      toast.success("Conférences supprimées avec succès");
+      notification.success({
+        message: "Succès",
+        description: "Conférences supprimées avec succès",
+        placement: "topRight",
+      });
     } catch (error) {
       console.error("Erreur lors de la suppression des conférences:", error);
-      toast.error("Erreur lors de la suppression des conférences");
+      notification.error({
+        message: "Erreur",
+        description: "Erreur lors de la suppression des conférences",
+        placement: "topRight",
+      });
     }
   };
 
@@ -189,7 +203,11 @@ const Conferences = () => {
       );
       setTableRows(tableRows.filter((row) => row._id !== rowToDelete._id));
       setIsDeleteConfirmOpen(false);
-      toast.success("Conférence supprimée avec succès");
+      notification.success({
+        message: "Succès",
+        description: "Conférence supprimée avec succès",
+        placement: "topRight",
+      });
     } catch (error) {
       console.error("Erreur lors de la suppression de la conférence:", error);
     }
@@ -255,9 +273,11 @@ const Conferences = () => {
           <button
             disabled={selectedRows.length === 0}
             onClick={handleDeleteClick}
-            className={`px-4 py-2 bg-red-custom  text-white rounded-lg text-xs font-medium transition flex items-center  ${
-              selectedRows.length === 0 ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`px-4 py-2 ${
+              selectedRows.length === 0
+                ? "bg-bg-shadow  text-gray cursor-not-allowed"
+                : "bg-red-custom text-white"
+            } rounded-lg text-xs font-medium transition flex items-center`}
           >
             <AiOutlineDelete className="text-sm" />
             &nbsp; Supression multiple
@@ -410,20 +430,42 @@ const Conferences = () => {
                         <td className="px-6 py-4 whitespace-nowrap border-b">
                           {row.nom}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap border-b text-sm">
-                          <span
-                            className={`px-2 py-1 rounded-lg ${
-                              row.status === "EN COURS"
-                                ? "bg-gray text-white text-xs p-2"
-                                : row.status === "ANNULER"
-                                ? "bg-bg-annuler text-xs text-red-custom p-2"
-                                : row.status === "CONFIRMER"
-                                ? "bg-bg-card text-gray text-xs dark:text-white p-2"
-                                : ""
-                            }`}
-                          >
-                            {row.status}
-                          </span>
+
+                        <td className="px-6 py-4  whitespace-nowrap border-b text-sm">
+                          {row.status === "EN COURS" ? (
+                            <div className="flex space-x-2 justify-center text-xl space-x-5">
+                              <button
+                                onClick={() =>
+                                  handleStatusUpdate(row._id, "ANNULER")
+                                }
+                                className="text-red-custom "
+                                title="Annuler"
+                              >
+                                <AiOutlineX />
+                              </button>
+                              <button
+                                onClick={() =>
+                                  handleStatusUpdate(row._id, "CONFIRMER")
+                                }
+                                className="text-blue-custom hover:text-vert-custom-hover"
+                                title="Confirmer"
+                              >
+                                <AiOutlineCheck />
+                              </button>
+                            </div>
+                          ) : (
+                            <span
+                              className={`px-3 py-2 rounded-lg ${
+                                row.status === "ANNULER"
+                                  ? "bg-red-100 text-xs text-red-custom text-bold p-2"
+                                  : row.status === "CONFIRMER"
+                                  ? "bg-blue-100 text-blue-custom text-xs dark:text-white p-2"
+                                  : ""
+                              }`}
+                            >
+                              {row.status}
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap border-b">
                           <div>
@@ -461,29 +503,8 @@ const Conferences = () => {
                             </div>
                           </div>
                         </td>
-                        <td className=" px-12 py-4 whitespace-nowrap border-b">
-                          <div className="flex space-x-2">
-                            <button
-                              onClick={() =>
-                                handleStatusUpdate(row._id, "CONFIRMER")
-                              }
-                              className="text-blue-custom hover:text-vert-custom-hover"
-                              title="Confirmer"
-                            >
-                              <AiOutlineCheck />
-                            </button>
-                            <button
-                              onClick={() =>
-                                handleStatusUpdate(row._id, "ANNULER")
-                              }
-                              className="text-red-custom"
-                              title="Annuler"
-                            >
-                              <AiOutlineX />
-                            </button>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap border-b">
+
+                        <td className="px-6 py-4 whitespace-nowrap border-b text-xl">
                           <div className="flex space-x-2">
                             <button
                               onClick={() => handleModifConfToggle(row._id)}
@@ -509,7 +530,7 @@ const Conferences = () => {
                         colSpan={tableHead.length}
                         className="px-6 py-4 text-center pt-[29vh]"
                       >
-                        <CgDanger className="text-red-custom ml-[40.5vw] text-3xl text-center mb-1" />
+                        <CgDanger className="text-red-custom ml-[37.8vw] text-3xl text-center mb-1" />
                         Aucune donnée
                       </td>
                     </tr>
